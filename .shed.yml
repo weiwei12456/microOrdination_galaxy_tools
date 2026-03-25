@@ -1,0 +1,14 @@
+categories:
+  - Metagenomics
+  - Statistics
+description: Comprehensive dimensionality reduction analysis for microbiome data (PCA, PCoA, NMDS, t-SNE, UMAP, CCA, RDA, and more)
+homepage_url: https://github.com/weiwei12456
+long_description: |
+  microOrdination performs dimensionality reduction analysis on microbiome data
+  using 15 ordination methods including PCA, PCoA, NMDS, t-SNE, UMAP, CA, DCA,
+  CCA, RDA, db-RDA, MDS, LDA, PLS-DA, kPCA, and ICA. Supports multiple distance
+  metrics and data transformations.
+name: microord_ordination
+owner: weiwei12456
+remote_repository_url: https://github.com/weiwei12456/microOrdination_galaxy_tools
+type: unrestricted

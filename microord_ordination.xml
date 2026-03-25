@@ -1,0 +1,168 @@
+<tool id="microord_ordination" name="Microbiome Ordination Analysis" version="1.0.0" profile="21.05">
+    <description>Dimensionality reduction analysis for microbiome data</description>
+    
+<requirements>
+    <requirement type="package">r-base</requirement>
+    <requirement type="package">r-optparse</requirement>
+    <requirement type="package">r-vegan</requirement>
+    <requirement type="package">r-ggplot2</requirement>
+    <requirement type="package">r-ape</requirement>
+    <requirement type="package">r-ade4</requirement>
+    <requirement type="package">r-mass</requirement>
+    <requirement type="package">r-umap</requirement>
+    <requirement type="package">r-rtsne</requirement>
+    <requirement type="package">r-fastica</requirement>
+    <requirement type="package">r-kernlab</requirement>
+    <requirement type="package">r-caret</requirement>
+    <requirement type="package">r-pls</requirement>
+</requirements>
+    
+    <command detect_errors="exit_code"><![CDATA[
+        Rscript '$__tool_directory__/microord_ordination.R'
+            --input '$input'
+            --metadata '$metadata'
+            --method '$method'
+            #if $method in ['pcoa', 'nmds', 'dbrda', 'mds']:
+                --distance '$distance'
+            #end if
+            --transform '$transform'
+            --dims '$dims'
+            --output_coords '$output_coords'
+            --output_report '$output_report'
+    ]]></command>
+    
+    <inputs>
+        <!-- OTU/ASV Table -->
+        <param name="input" type="data" format="tabular,csv" label="OTU/ASV Table" 
+               help="Tab-delimited or CSV file with rows as samples and columns as features"/>
+        
+        <!-- Metadata -->
+        <param name="metadata" type="data" format="tabular,csv" label="Sample Metadata" 
+               help="Tab-delimited or CSV file with sample information"/>
+        
+        <!-- Ordination Method -->
+        <param name="method" type="select" label="Ordination Method">
+            <option value="pca">PCA - Principal Component Analysis</option>
+            <option value="pcoa" selected="true">PCoA - Principal Coordinates Analysis</option>
+            <option value="nmds">NMDS - Non-metric Multidimensional Scaling</option>
+            <option value="tsne">t-SNE - t-Distributed Stochastic Neighbor Embedding</option>
+            <option value="umap">UMAP - Uniform Manifold Approximation and Projection</option>
+            <option value="ca">CA - Correspondence Analysis</option>
+            <option value="dca">DCA - Detrended Correspondence Analysis</option>
+            <option value="cca">CCA - Canonical Correspondence Analysis</option>
+            <option value="rda">RDA - Redundancy Analysis</option>
+            <option value="dbrda">db-RDA - Distance-based Redundancy Analysis</option>
+            <option value="mds">MDS - Classical Multidimensional Scaling</option>
+            <option value="lda">LDA - Linear Discriminant Analysis</option>
+            <option value="plsda">PLS-DA - Partial Least Squares Discriminant Analysis</option>
+            <option value="kpca">kPCA - Kernel Principal Component Analysis</option>
+            <option value="ica">ICA - Independent Component Analysis</option>
+        </param>
+        
+        <!-- Distance Metric (for distance-based methods) -->
+        <param name="distance" type="select" label="Distance Metric" 
+               help="Only used for PCoA, NMDS, db-RDA, and MDS, others will skip the distance step">
+            <option value="bray" selected="true">Bray-Curtis</option>
+            <option value="jaccard">Jaccard</option>
+            <option value="euclidean">Euclidean</option>
+            <option value="manhattan">Manhattan</option>
+            <option value="canberra">Canberra</option>
+            <option value="kulczynski">Kulczynski</option>
+            <option value="gower">Gower</option>
+            <option value="none">None</option>
+        </param>
+        
+        <!-- Data Transformation -->
+        <param name="transform" type="select" label="Data Transformation">
+            <option value="none">None</option>
+            <option value="log">Log transformation</option>
+            <option value="sqrt">Square root</option>
+            <option value="relabund" selected="true">Relative abundance</option>
+            <option value="clr">CLR (Centered Log-Ratio)</option>
+            <option value="hellinger">Hellinger transformation</option>
+            <option value="pa">Presence/Absence</option>
+        </param>
+        
+        <!-- Number of dimensions -->
+        <param name="dims" type="integer" value="2" min="2" max="10" 
+               label="Number of dimensions" help="Number of axes to compute"/>
+        
+    </inputs>
+    
+    <outputs>
+        <data name="output_coords" format="tabular" label="${tool.name} on ${on_string}: Coordinates"/>
+        <data name="output_report" format="txt" label="${tool.name} on ${on_string}: Report"/>
+    </outputs>
+    
+    <tests>
+        <test>
+            <param name="input" value="test_otu_table.tsv"/>
+            <param name="metadata" value="test_metadata.tsv"/>
+            <param name="method" value="pcoa"/>
+            <param name="distance" value="bray"/>
+            <output name="output_coords" file="test_pcoa_coords.tsv" compare="sim_size" delta="1000"/>
+            <output name="output_report" file="test_pcoa_report.txt" compare="sim_size" delta="1000"/>
+        </test>
+    </tests>
+    
+    <help><![CDATA[
+**What it does**
+
+This tool performs dimensionality reduction analysis on microbiome data using various ordination methods.
+
+**Input**
+
+1. **OTU/ASV Table**: A table where rows are samples and columns are features (OTUs/ASVs). The first row should contain feature IDs, and the first column should contain sample IDs.
+
+2. **Sample Metadata**: A table with sample information. The first column should contain sample IDs that match those in the OTU table.
+
+**Methods**
+
+- **PCA**: Principal Component Analysis - Linear dimensionality reduction
+- **PCoA**: Principal Coordinates Analysis - Based on distance matrices
+- **NMDS**: Non-metric Multidimensional Scaling - Preserves rank order of distances
+- **t-SNE**: t-Distributed Stochastic Neighbor Embedding - Reveals local structure
+- **UMAP**: Uniform Manifold Approximation and Projection - Preserves global and local structure
+- **CA**: Correspondence Analysis - For contingency tables
+- **DCA**: Detrended Correspondence Analysis - Removes arch effect
+- **CCA**: Canonical Correspondence Analysis - Constrained ordination
+- **RDA**: Redundancy Analysis - Constrained ordination for linear responses
+- **db-RDA**: Distance-based Redundancy Analysis - Constrained with distance matrices
+- **MDS**: Classical Multidimensional Scaling - Similar to PCoA
+- **LDA**: Linear Discriminant Analysis - Supervised classification
+- **PLS-DA**: Partial Least Squares Discriminant Analysis - Supervised with latent variables
+- **kPCA**: Kernel Principal Component Analysis - Nonlinear PCA with kernel trick
+- **ICA**: Independent Component Analysis - Identifies independent sources
+
+**Output**
+
+1. **Coordinates**: Table with sample coordinates in the reduced space
+2. **Report**: Text file with analysis summary and variance explained
+
+**Note**: This tool focuses on computing ordination coordinates. Use the separate "Microbiome Ordination Visualization" tool to create customized plots from the coordinates.
+
+**Example Usage**
+
+For exploring microbial community composition differences:
+- Method: NMDS or PCoA
+- Distance: Bray-Curtis
+- Transform: Relative abundance
+
+**Typical Workflow**
+
+1. Run this tool to compute ordination coordinates
+2. Use the output coordinates with "Microbiome Ordination Visualization" tool to create plots with different aesthetics
+
+    ]]></help>
+    
+    <citations>
+        <citation type="bibtex">
+@software{microOrdination,
+  author = {microOrdination Development Team},
+  title = {microOrdination: Comprehensive Dimensionality Reduction for Microbiome Data},
+  year = {2026},
+  version = {1.0.0}
+}
+        </citation>
+    </citations>
+</tool>

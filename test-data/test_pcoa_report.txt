@@ -1,0 +1,21 @@
+========================================
+microOrdination Analysis Report
+========================================
+
+Method: PCOA
+Samples: 10
+Features: 10
+Transformation: relabund
+Dimensions: 2
+Distance: bray
+
+Variance Explained:
+  Axis 1: 74.12%
+  Axis 2: 16.00%
+
+Analysis completed successfully!
+
+Next step:
+Use the 'Microbiome Ordination Visualization' tool to create
+customized plots from these coordinates.
+
