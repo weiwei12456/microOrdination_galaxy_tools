@@ -29,8 +29,10 @@ load_optional("caret")
 
 # Parse command line arguments
 option_list <- list(
-  make_option(c("--input"), type="character", help="Input OTU/ASV table"),
-  make_option(c("--metadata"), type="character", help="Sample metadata file"),
+  make_option(c("--input_type"), type="character", default="tabular", help="Input type: tabular or phyloseq"),
+  make_option(c("--phyloseq_rds"), type="character", default=NULL, help="Phyloseq RDS file (when input_type=phyloseq)"),
+  make_option(c("--input"), type="character", default=NULL, help="Input OTU/ASV table"),
+  make_option(c("--metadata"), type="character", default=NULL, help="Sample metadata file"),
   make_option(c("--method"), type="character", default="pcoa", help="Ordination method"),
   make_option(c("--distance"), type="character", default="bray", help="Distance metric"),
   make_option(c("--transform"), type="character", default="relabund", help="Data transformation"),
@@ -154,11 +156,23 @@ run_ordination <- function(data, method, distance = "bray", dims = 2) {
 
 # Main execution
 cat("Reading input files...\n")
-# Read OTU table
-otu_data <- read.table(opt$input, header = TRUE, row.names = 1, sep = "\t", check.names = FALSE)
 
-# Read metadata
-metadata <- read.table(opt$metadata, header = TRUE, row.names = 1, sep = "\t", check.names = FALSE)
+if (!is.null(opt$input_type) && opt$input_type == "phyloseq") {
+  suppressPackageStartupMessages(library(phyloseq))
+  cat("Loading Phyloseq object...\n")
+  physeq <- readRDS(opt$phyloseq_rds)
+  # Extract OTU table (rows=samples, cols=features)
+  otu_data <- as.data.frame(otu_table(physeq))
+  if (taxa_are_rows(physeq)) otu_data <- as.data.frame(t(otu_data))
+  # Extract metadata
+  metadata <- as.data.frame(sample_data(physeq))
+  cat(sprintf("Phyloseq loaded: %d samples, %d taxa\n", nsamples(physeq), ntaxa(physeq)))
+} else {
+  # Read OTU table
+  otu_data <- read.table(opt$input, header = TRUE, row.names = 1, sep = "\t", check.names = FALSE)
+  # Read metadata
+  metadata <- read.table(opt$metadata, header = TRUE, row.names = 1, sep = "\t", check.names = FALSE)
+}
 
 cat(sprintf("OTU table: %d samples x %d features\n", nrow(otu_data), ncol(otu_data)))
 

@@ -4,6 +4,7 @@
 <requirements>
     <requirement type="package">r-base</requirement>
     <requirement type="package">r-optparse</requirement>
+    <requirement type="package" version="1.50.0">bioconductor-phyloseq</requirement>
     <requirement type="package">r-vegan</requirement>
     <requirement type="package">r-ggplot2</requirement>
     <requirement type="package">r-ape</requirement>
@@ -19,8 +20,13 @@
     
     <command detect_errors="exit_code"><![CDATA[
         Rscript '$__tool_directory__/microord_ordination.R'
-            --input '$input'
-            --metadata '$metadata'
+            --input_type '$input_source.input_type'
+            #if $input_source.input_type == "phyloseq":
+                --phyloseq_rds '$input_source.phyloseq_rds'
+            #else:
+                --input '$input_source.input'
+                --metadata '$input_source.metadata'
+            #end if
             --method '$method'
             #if $method in ['pcoa', 'nmds', 'dbrda', 'mds']:
                 --distance '$distance'
@@ -30,15 +36,26 @@
             --output_coords '$output_coords'
             --output_report '$output_report'
     ]]></command>
-    
+
     <inputs>
-        <!-- OTU/ASV Table -->
-        <param name="input" type="data" format="tabular,csv" label="OTU/ASV Table" 
-               help="Tab-delimited or CSV file with rows as samples and columns as features"/>
-        
-        <!-- Metadata -->
-        <param name="metadata" type="data" format="tabular,csv" label="Sample Metadata" 
-               help="Tab-delimited or CSV file with sample information"/>
+        <conditional name="input_source">
+            <param name="input_type" type="select" label="Input Type">
+                <option value="phyloseq">Phyloseq RDS file (recommended)</option>
+                <option value="tabular" selected="true">Tabular files (OTU table + metadata)</option>
+            </param>
+            <when value="phyloseq">
+                <param name="phyloseq_rds" type="data" format="rds,rdata" label="Phyloseq RDS File"
+                       help="An RDS file containing a phyloseq object with OTU table, taxonomy, and sample metadata." />
+            </when>
+            <when value="tabular">
+                <!-- OTU/ASV Table -->
+                <param name="input" type="data" format="tabular,csv" label="OTU/ASV Table"
+                       help="Tab-delimited or CSV file with rows as samples and columns as features"/>
+                <!-- Metadata -->
+                <param name="metadata" type="data" format="tabular,csv" label="Sample Metadata"
+                       help="Tab-delimited or CSV file with sample information"/>
+            </when>
+        </conditional>
         
         <!-- Ordination Method -->
         <param name="method" type="select" label="Ordination Method">
